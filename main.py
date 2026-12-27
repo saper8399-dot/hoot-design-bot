@@ -111,3 +111,23 @@ def handle_cb(cb):
             db["stickers"][cat].append(pending[user]); save()
         del pending[user]
         send(chat, f"اتحفظ في {NAMES[cat]} ✅ ابعت اللي بعده")
+  import threading, time
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200); self.end_headers()
+        self.wfile.write(b"HOOT DESIGN bot is running")
+    def log_message(self, *a): pass
+threading.Thread(target=lambda: HTTPServer(
+    ("0.0.0.0", int(os.environ.get("PORT", 8080))), H).serve_forever(),
+    daemon=True).start()
+
+offset = 0
+while True:
+    try:
+        r = call("getUpdates", offset=offset, timeout=30)
+        for u in r.get("result", []):
+            offset = u["update_id"] + 1
+            if "message" in u: handle(u["message"])
+            elif "callback_query" in u: handle_cb(u["callback_query"])
+    except Exception as e:
+        print(e); time.sleep(3)
