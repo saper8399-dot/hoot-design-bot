@@ -77,3 +77,37 @@ def handle(msg):
         send(chat, "الملصق ده تبع إيه؟", [[btn(NAMES[c], "save:" + c) for c in ["laugh", "sad"]],
                                           [btn(NAMES[c], "save:" + c) for c in ["anger", "love"]]])
         return
+       if text == "/start" or user not in waiting:
+        a, b = random.randint(1, 20), random.randint(21, 50)
+        waiting[user] = a - b
+        send(chat, f"أهلًا بيك في HOOT DESIGN 🦉\nللتأكد إنك مش روبوت، جاوب:\n{a} - {b} = كام؟")
+        return
+    if user in waiting:
+        try: ans = int(text.strip())
+        except: ans = None
+        if ans == waiting[user]:
+            del waiting[user]
+            send(chat, f"إزيك يا {name} 👋 عامل إيه؟\nاختار عايز تعمل إيه:", MAIN)
+        else:
+            send(chat, "غلط 😅 ركز، النتيجة ممكن تبقى بالسالب. جرب تاني:")
+        return
+
+def handle_cb(cb):
+    chat = cb["message"]["chat"]["id"]; user = cb["from"]["id"]; data = cb["data"]
+    call("answerCallbackQuery", callback_query_id=cb["id"])
+    if data == "main":
+        send(chat, "اختار عايز تعمل إيه:", MAIN)
+    elif data == "stickers":
+        send(chat, "عايز ملصقات إيه؟", CATS)
+    elif data.startswith("cat:"):
+        give_sticker(chat, user, data[4:])
+    elif data == "like":
+        send(chat, "حلو إنها عجبتك ❤️ عايز واحدة تانية؟", CATS)
+    elif data == "soon":
+        send(chat, "دي لسه بنجهزها 🔧 جرب ملصقات واتساب دلوقتي", MAIN)
+    elif data.startswith("save:") and user in pending:
+        cat = data[5:]
+        if pending[user] not in db["stickers"][cat]:
+            db["stickers"][cat].append(pending[user]); save()
+        del pending[user]
+        send(chat, f"اتحفظ في {NAMES[cat]} ✅ ابعت اللي بعده")
